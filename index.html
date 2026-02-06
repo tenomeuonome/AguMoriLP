@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>あぐもり！～農の守人～ | 農作物栽培×陣地獲りブラウザゲーム</title>
+    <meta name="description" content="表と裏、2つの世界で紡ぐ農業ファンタジー。農家として作物を育て、ヴィランと戦う新感覚ブラウザゲーム">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ヒーローセクション - メイン画像 */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 0;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 20px;
+            max-width: 1000px;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s ease 0.2s both;
+            color: #ffd700;
+        }
+
+        .tagline {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            animation: fadeInUp 1s ease 0.4s both;
+            line-height: 1.8;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 20px 50px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255,107,107,0.5);
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(255,107,107,0.7);
+            background: linear-gradient(135deg, #ff5252 0%, #ff7043 100%);
+        }
+
+        .cta-button.secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 40px rgba(102,126,234,0.5);
+        }
+
+        .cta-button.secondary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f91 100%);
+            box-shadow: 0 15px 50px rgba(102,126,234,0.7);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+            z-index: 2;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* セクション共通スタイル */
+        .section {
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 60px;
+            line-height: 1.8;
+        }
+
+        /* タイトル説明セクション */
+        .title-explanation {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .title-breakdown {
+            display: inline-block;
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            font-size: 1.5rem;
+            line-height: 2;
+        }
+
+        .title-breakdown strong {
+            color: #ff6b6b;
+            font-size: 1.8rem;
+        }
+
+        .title-breakdown .arrow {
+            color: #667eea;
+            margin: 0 15px;
+        }
+
+        /* コンセプトセクション */
+        .concept {
+            background: white;
+        }
+
+        .concept-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .world-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            margin-top: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .world-side {
+            padding: 60px 40px;
+            color: white;
+            position: relative;
+        }
+
+        .world-side.omote {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+        }
+
+        .world-side.ura {
+            background: linear-gradient(135deg, #7B1FA2 0%, #9C27B0 100%);
+        }
+
+        .world-side h3 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .world-side ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .world-side li {
+            padding: 15px 0;
+            padding-left: 40px;
+            position: relative;
+            font-size: 1.15rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .world-side li:last-child {
+            border-bottom: none;
+        }
+
+        .world-side li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        /* 4つの特徴セクション */
+        .four-features {
+            background: linear-gradient(to bottom, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .features-grid-4 {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card-visual {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card-visual:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-image-container {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .feature-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .feature-card-visual h3 {
+            font-size: 1.5rem;
+            padding: 25px;
+            text-align: center;
+            color: #2c3e50;
+            background: linear-gradient(to bottom, #fff 0%, #f8f9fa 100%);
+        }
+
+        /* 神社システムセクション */
+        .shrine-system {
+            background: linear-gradient(135deg, #FFE4B5 0%, #F4A460 100%);
+        }
+
+        .shrine-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .shrine-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .shrine-content h3 {
+            font-size: 2rem;
+            color: #d32f2f;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .shrine-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .shrine-feature {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffedd5 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #d32f2f;
+        }
+
+        .shrine-feature strong {
+            color: #d32f2f;
+            font-size: 1.2rem;
+        }
+
+        /* ゲームの流れセクション */
+        .gameplay {
+            background: white;
+        }
+
+        .gameplay-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .flow-step {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .flow-step:last-child::after {
+            content: '↻';
+            right: auto;
+            left: 50%;
+            top: auto;
+            bottom: -60px;
+            transform: translateX(-50%);
+        }
+
+        .flow-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            line-height: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .flow-step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .flow-step p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .flow-note {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 100px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #d32f2f;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* ゲーム特徴セクション */
+        .features {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .features-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            border-top: 5px solid #667eea;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .feature-card p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        /* 登録セクション */
+        .registration {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .registration .section-title {
+            color: white;
+        }
+
+        .registration .section-subtitle {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .reg-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .reg-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .reg-card {
+            background: white;
+            color: #333;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .reg-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .reg-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .reg-card h3 {
+            font-size: 1.8rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .reg-card p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .reg-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .reg-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+        }
+
+        .starter-bonus {
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .starter-bonus h3 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .bonus-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .bonus-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .bonus-item::before {
+            content: '🎁';
+            display: block;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* フッター */
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .footer p {
+            margin: 10px 0;
+        }
+
+        /* アニメーション */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 1024px) {
+            .world-split,
+            .features-grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-step::after {
+                content: '↓';
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: -40px;
+                transform: translateX(-50%);
+            }
+
+            .flow-step:last-child::after {
+                content: '↻';
+                bottom: -60px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .tagline {
+                font-size: 1.3rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .cta-button {
+                padding: 15px 40px;
+                font-size: 1.1rem;
+            }
+
+            .hero {
+                min-height: 600px;
+            }
+
+            .features-grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .title-breakdown {
+                padding: 30px 20px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヒーローセクション -->
+    <section class="hero">
+    	<img src="./agumori_main.png" alt="あぐもり！～農の守人～" class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">あぐもり！</h1>
+            <p class="hero-subtitle">～農の守人～</p>
+            <p class="tagline">
+                表と裏、2つの世界で紡ぐ農業ファンタジー<br>
+                <strong>農作物栽培 × 陣地獲り ブラウザゲーム</strong>
+            </p>
+            <div class="cta-buttons">
+                <a href="#register" class="cta-button">今すぐ冒険を始める</a>
+                <a href="#concept" class="cta-button secondary">ゲーム詳細を見る</a>
+            </div>
+        </div>
+        <div class="scroll-hint">
+            ↓ スクロールして詳細を見る
+        </div>
+    </section>
+
+    <!-- コンセプトセクション -->
+    <section class="section concept" id="concept">
+        <h2 class="section-title">表と裏、2つの世界</h2>
+        <p class="section-subtitle">
+            作物の病気や災害は、実は裏の世界の出来事が影響していた...？<br>
+            あなたは農家となり、2つの世界を行き来しながら真実に迫ります。
+        </p>
+
+        <div class="concept-container">
+            <div class="world-split">
+                <div class="world-side omote">
+                    <h3>🌱 表の世界（現実）</h3>
+                    <ul>
+                        <li>畑を開墾して農地を広げる</li>
+                        <li>種を植えて丁寧に作物を育てる</li>
+                        <li>収穫した作物を販売して利益を得る</li>
+                        <li>47都道府県ごとの気候特性</li>
+                        <li>災害対応で作物を守る</li>
+                    </ul>
+                </div>
+
+                <div class="world-side ura">
+                    <h3>⚔️ 裏の世界（ファンタジー）</h3>
+                    <ul>
+                        <li>病原菌・害虫がヴィラン化</li>
+                        <li>農薬・肥料で討伐者を生成</li>
+                        <li>他プレイヤーと協力して共闘</li>
+                        <li>守護者を育てて農場を強化</li>
+                        <li>討伐成功で収穫量アップ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4つの特徴セクション -->
+    <section class="section four-features">
+        <h2 class="section-title">4つのゲーム要素</h2>
+        <p class="section-subtitle">
+            作物栽培、ヴィラン討伐、守護者育成、神社参拝<br>
+            多彩なゲームシステムで飽きることなく楽しめます
+        </p>
+
+        <div class="features-grid-4">
+            <div class="feature-card-visual">
+                <div class="feature-image-container">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%); display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 6rem;">🌾</span>
+                    </div>
+                </div>
+                <h3>作物を育てて収穫！</h3>
+            </div>
+
+            <div class="feature-card-visual">
+                <div class="feature-image-container">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #654ea3 0%, #eaafc8 100%); display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 6rem;">⚔️</span>
+                    </div>
+                </div>
+                <h3>裏の世界でヴィラン討伐！</h3>
+            </div>
+
+            <div class="feature-card-visual">
+                <div class="feature-image-container">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 6rem;">🛡️</span>
+                    </div>
+                </div>
+                <h3>守護者を育てて守ろう！</h3>
+            </div>
+
+            <div class="feature-card-visual">
+                <div class="feature-image-container">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 6rem;">⛩️</span>
+                    </div>
+                </div>
+                <h3>神社に所属して加護を得る！</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- 神社システムセクション -->
+    <section class="section shrine-system">
+        <h2 class="section-title">⛩️ 神社システム</h2>
+        <p class="section-subtitle">
+            全国各地に存在する架空の神社に所属して、<br>
+            特別な加護を受けよう！
+        </p>
+
+        <div class="shrine-container">
+            <div class="shrine-content">
+                <h3>神社に所属すると...</h3>
+                <div class="shrine-features">
+                    <div class="shrine-feature">
+                        <strong>🙏 加護を受ける</strong>
+                        <p>所属した神社の特性に応じた加護を受けられます</p>
+                    </div>
+                    <div class="shrine-feature">
+                        <strong>📈 成長に影響</strong>
+                        <p>レベルアップ時の成長特性が神社の特性に影響されます</p>
+                    </div>
+                    <div class="shrine-feature">
+                        <strong>🛡️ 守護者も所属</strong>
+                        <p>守護者も神社に所属させることができます</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ゲームの流れ -->
+    <section class="section gameplay">
+        <div class="gameplay-container">
+            <h2 class="section-title">ゲームの流れ</h2>
+            <p class="section-subtitle">
+                1時間に1回の操作サイクルで、忙しい方でも無理なく楽しめます
+            </p>
+
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="flow-number">1</div>
+                    <h3>表フェーズ</h3>
+                    <p>開墾・種まき・収穫・災害対応のいずれか1つを実行。現実世界での農業を進めます。</p>
+                </div>
+
+                <div class="flow-step">
+                    <div class="flow-number">2</div>
+                    <h3>裏フェーズ</h3>
+                    <p>病気や害虫のヴィランと戦闘！討伐成功で作物を守り、収穫量・品質がアップ。</p>
+                </div>
+
+                <div class="flow-step">
+                    <div class="flow-number">3</div>
+                    <h3>待機フェーズ</h3>
+                    <p>クイズに挑戦、買い物、農業ニュース閲覧。次の操作まで1時間。</p>
+                </div>
+            </div>
+
+            <div class="flow-note">
+                📱 スマホ・PCどちらからでもアクセス可能！<br>
+                スキマ時間で本格的な農業ゲームを楽しめます
+            </div>
+        </div>
+    </section>
+
+    <!-- ゲーム特徴 -->
+    <section class="section features">
+        <h2 class="section-title">ゲームの特徴</h2>
+        <p class="section-subtitle">
+            農業シミュレーション × RPG × 陣地獲り<br>
+            新感覚の農業ファンタジーゲーム
+        </p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3>ブラウザゲーム</h3>
+                <p>アプリ不要！スマホ・PCから同じアカウントでいつでもどこでもアクセス可能です。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3>1時間サイクル</h3>
+                <p>1時間に1回の操作でOK。忙しい方でもスキマ時間で本格的なゲームを楽しめます。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>レベル制成長</h3>
+                <p>レベルアップで新機能解放！低レベル時は表世界のみ、一定レベルで裏世界の真実が明らかに。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🤝</div>
+                <h3>協力プレイ</h3>
+                <p>ヴィラン討伐は仲間と共闘可能！貢献度に応じて報酬獲得、圃場は参加者全員で分配。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🗾</div>
+                <h3>全国47都道府県</h3>
+                <p>広さ・気候・特産物が違う47都道府県。隣県への移動は1日1回、戦略的にプレイしよう！</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>守護者育成</h3>
+                <p>作物の熟練度を上げて守護者を生成。五味・五性に応じたバフ効果で農場を強化！</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎁</div>
+                <h3>ポイントシステム</h3>
+                <p>ニュース閲覧、収穫、討伐でポイント獲得。資材・種の購入や、Discordポイントとの交換も可能。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3>月次リセット</h3>
+                <p>毎月1回、全国を9分割したエリアの1つがリセット。守護者は解除されるが消滅しません。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 登録セクション -->
+    <section class="section registration" id="register">
+        <div class="reg-container">
+            <h2 class="section-title">さあ、冒険を始めよう！</h2>
+            <p class="section-subtitle">
+                2つの登録方法からお選びください
+            </p>
+
+            <div class="reg-options">
+                <div class="reg-card">
+                    <div class="reg-icon">💬</div>
+                    <h3>Discord連携</h3>
+                    <p>Discordアカウントで簡単登録！アイコンがそのままアバターになり、ゲーム通知もDiscordで受け取れます。</p>
+                    <a href="#" class="reg-button">Discordで登録</a>
+                </div>
+
+                <div class="reg-card">
+                    <div class="reg-icon">📧</div>
+                    <h3>メールアドレス</h3>
+                    <p>メールアドレスで簡単登録。後からDiscordサーバーに参加することもできます。</p>
+                    <a href="#" class="reg-button">メールで登録</a>
+                </div>
+            </div>
+
+            <div class="starter-bonus">
+                <h3>🎉 スタート特典</h3>
+                <div class="bonus-list">
+                    <div class="bonus-item">
+                        ホーム都道府県<br>を選択
+                    </div>
+                    <div class="bonus-item">
+                        専用圃場<br>3ブロック
+                    </div>
+                    <div class="bonus-item">
+                        初期栽培用の種<br>3つプレゼント
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <p style="font-size: 1.8rem; font-weight: bold; margin-bottom: 10px;">あぐもり！</p>
+        <p style="font-size: 1.2rem; margin-bottom: 20px;">～農の守人～</p>
+        <p>&copy; 2026 あぐもり！ All rights reserved.</p>
+        <p style="margin-top: 20px; font-size: 1.1rem;">表と裏の世界で、あなただけの農業ストーリーを紡ごう</p>
+    </footer>
+
+</body>
+</html>
